@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Jamkot | Dashboard Antrian - Lapas Cikarang (Sinkron Penuh)</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      min-height: 100vh;
+      padding: 30px 20px;
+      background-image: url("background.png");
+      background-size: cover;
+      background-position: center;
+      background-color: #1e3c4a;
+      position: relative;
+    }
+    .main-container {
+      max-width: 1400px;
+      margin:0 auto;
+      background:rgba(255,255,255,0.96);
+      border-radius:2rem;
+      padding:25px 30px 35px;
+      box-shadow:0 25px 45px rgba(0,0,0,0.3);
+    }
+    .header-wrapper {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:0;
+      padding-bottom:15px;
+      border-bottom:4px solid #facc15;
+      background-image:url('background.png');
+      background-size:cover;
+      background-position:center 30%;
+      background-repeat:no-repeat;
+      border-radius:24px 24px 0 0;
+    }
+    .logo-left { margin-left:0.5cm; }
+    .logo-right { margin-right:0.5cm; }
+    .logo-left, .logo-right { padding:8px 0; }
+    .judul-utama { text-align:center; flex:1; }
+    .judul-utama h2 {
+      text-shadow:2px 2px 5px rgba(0,0,0,0.5);
+      color:#ffe484;
+      font-weight:700;
+      letter-spacing:1px;
+    }
+    .logo-left img, .logo-right img { height:90px; object-fit:contain; }
+    .floating-input-btn {
+      position:fixed;
+      bottom:35px;
+      right:35px;
+      background:#2a7f62;
+      color:white;
+      padding:8px 16px;
+      border-radius:40px;
+      font-size:0.85rem;
+      font-weight:bold;
+      text-decoration:none;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      box-shadow:0 3px 10px rgba(0,0,0,0.3);
+      z-index:1000;
+      transition:all 0.2s ease;
+      border:none;
+      cursor:pointer;
+    }
+    .floating-input-btn:hover { background:#3a9f7a; transform:scale(1.02); }
+    .floating-input-btn span { font-size:1.1rem; }
+    .btn-aktifkan-suara {
+      background:#facc15;
+      color:#1e3c4a;
+      bottom:100px;
+      right:35px;
+    }
+    .btn-aktifkan-suara:hover { background:#ffe066; }
+    .table-wrapper {
+      overflow-x:auto;
+      max-height:560px;
+      border:1px solid #cfdee9;
+      border-radius:1.25rem;
+      box-shadow:0 4px 12px rgba(0,0,0,0.05);
+    }
+    table { width:100%; border-collapse:collapse; background:white; font-size:0.95rem; }
+    th {
+      background:#1e3c4a;
+      color:white;
+      padding:14px 12px;
+      position:sticky;
+      top:0;
+      font-weight:600;
+      z-index:10;
+    }
+    td:first-child, th:first-child { text-align:center; }
+    td { padding:12px 8px; border-bottom:1px solid #e2edf2; vertical-align:middle; }
+    .merah { background:#fee2e2; color:#dc2626; border-radius:40px; padding:5px 14px; display:inline-block; font-weight:600; }
+    .hijau { background:#dcfce7; color:#0e7c32; border-radius:40px; padding:5px 14px; display:inline-block; font-weight:500; }
+    .btn-hapus-satu { background:#b91c1c; padding:6px 18px; border-radius:30px; border:none; cursor:pointer; font-weight:600; color:white; }
+    .btn-hapus-satu:hover { background:#e03a3a; }
+    .btn-ulang-panggilan { background:#0f5c6e; padding:6px 18px; border-radius:30px; border:none; cursor:pointer; font-weight:600; color:white; }
+    .btn-ulang-panggilan:hover { background:#1a7a8c; }
+    .aksi-container { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+    .hapus-semua-wrapper { text-align:center; margin-top:24px; }
+    .hapus-semua-wrapper button { background:#9b2c2c; padding:12px 32px; font-size:1rem; border:none; border-radius:40px; color:white; font-weight:bold; cursor:pointer; }
+    .hapus-semua-wrapper button:hover { background:#c53a3a; }
+    .fullscreen-overlay {
+      position:fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      background:rgba(0,0,0,0.96);
+      backdrop-filter:blur(4px);
+      z-index:30000;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      text-align:center;
+      color:white;
+      font-family:'Segoe UI','Roboto',monospace;
+    }
+    .overlay-content {
+      background:rgba(0,0,0,0.85);
+      padding:2rem 3rem;
+      border-radius:60px;
+      border-left:8px solid #facc15;
+      border-right:8px solid #facc15;
+      box-shadow:0 0 40px rgba(0,0,0,0.5);
+      max-width:90vw;
+    }
+    .overlay-nomor { font-size:7rem; font-weight:800; letter-spacing:4px; margin:0.2em 0; color:#facc15; text-shadow:4px 4px 0px #b45309; }
+    .overlay-detail { font-size:1.5rem; margin:0.4rem 0; font-weight:500; }
+    .overlay-tutup {
+      margin-top:2rem;
+      background:#facc15;
+      color:#1e3c4a;
+      border:none;
+      padding:12px 32px;
+      font-size:1.2rem;
+      font-weight:bold;
+      border-radius:50px;
+      cursor:pointer;
+      transition:0.2s;
+    }
+    .overlay-tutup:hover { background:#ffdd44; transform:scale(1.02); }
+    @media (max-width:700px) {
+      .overlay-nomor { font-size:3.5rem; }
+      .overlay-detail { font-size:1rem; }
+      .overlay-content { padding:1rem 1.5rem; }
+      body { padding:15px 12px; }
+      .logo-left img, .logo-right img { height:50px; }
+      .floating-input-btn { padding:5px 12px; font-size:0.7rem; bottom:20px; right:20px; }
+      .btn-aktifkan-suara { bottom:80px; }
+      .floating-input-btn span { font-size:0.9rem; }
+      .btn-ulang-panggilan, .btn-hapus-satu { padding:5px 12px; font-size:0.7rem; }
+      th, td { padding:8px 4px; font-size:0.8rem; }
+      .judul-utama h2 { font-size:1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <div class="header-wrapper">
+      <div class="logo-left"><img src="imipas.png" alt="Kemenimipas" onerror="this.style.display='none'"></div>
+      <div class="judul-utama">
+        <h2>LAPAS KELAS IIA CIKARANG</h2>
+        <h2>JAM MONITORING KUNJUNGAN TERPADU</h2>
+        <h2>RANCANGAN AKTUALISASI RICKY MARTIN</h2>
+      </div>
+      <div class="header-right"><div class="logo-right"><img src="Pemasyarakatan.png" alt="Pemasyarakatan" onerror="this.style.display='none'"></div></div>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>No. Antrian</th><th>Nama Pengunjung</th><th>Nama WBP</th><th>Status / Waktu</th><th>Aksi</th></tr></thead>
+        <tbody id="tabelData"></tbody>
+      </table>
+    </div>
+    <div class="hapus-semua-wrapper"><button onclick="hapusSemuaData()">🗑️ Hapus Semua Data</button></div>
+  </div>
+
+  <!-- Tombol Input Antrian -->
+  <button class="floating-input-btn" onclick="window.location.href='input.html'">📝 Input Antrian</button>
+  
+  <!-- Tombol Aktifkan Suara (khusus untuk TV) -->
+  <button class="floating-input-btn btn-aktifkan-suara" id="btnAktifkanSuara">🔊 Aktifkan Suara</button>
+
+  <div id="notifikasi" style="display:none"></div>
+
+  <!-- FULLSCREEN OVERLAY -->
+  <div id="fullscreenOverlay" class="fullscreen-overlay">
+    <div class="overlay-content">
+      <h1 id="overlayJudul">⏰ WAKTU KUNJUNGAN HABIS ⏰</h1>
+      <div class="overlay-nomor" id="overlayNomor">000</div>
+      <div class="overlay-detail" id="overlayNamaPengunjung">👤 Pengunjung: ---</div>
+      <div class="overlay-detail" id="overlayNamaWBP">🧑‍⚖️ WBP: ---</div>
+      <button class="overlay-tutup" id="tutupOverlayBtn">TUTUP</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, deleteDoc, doc, getDocs, serverTimestamp, setDoc, getDoc, updateDoc, addDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBsos9OqujXvezT7YmVLzpCssyup9tBduc",
+      authDomain: "ruang-kunjungan.firebaseapp.com",
+      projectId: "ruang-kunjungan",
+      storageBucket: "ruang-kunjungan.firebasestorage.app",
+      messagingSenderId: "1070275298561",
+      appId: "1:1070275298561:web:c74c42680e7fded17e8700",
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let daftarData = [];
+    let suaraPerempuan = null;
+    let callQueue = [];
+    let isProcessingQueue = false;
+    let serverTimeOffset = 0;
+    let isOffsetReady = false;
+    const perintahPanggilanRef = collection(db, "perintah_panggilan");
+    const broadcastOverlayRef = collection(db, "broadcastOverlay");
+    const shownTimeoutOverlayIds = new Set();
+    let overlayTimeout = null;
+    let ttsReady = false; // flag apakah TTS sudah siap (voice loaded dan user sudah klik)
+
+    // ========== KALIBRASI WAKTU ==========
+    async function calibrateServerTime() {
+      const savedOffset = localStorage.getItem("serverTimeOffset");
+      const savedTime = localStorage.getItem("serverTimeOffsetSavedAt");
+      if (savedOffset && savedTime && (Date.now() - parseInt(savedTime) < 5 * 60 * 1000)) {
+        serverTimeOffset = parseInt(savedOffset);
+        isOffsetReady = true;
+        return;
+      }
+      const samples = [];
+      for (let i = 0; i < 5; i++) {
+        try {
+          const tempRef = doc(collection(db, "tempTime"));
+          const before = Date.now();
+          await setDoc(tempRef, { ping: serverTimestamp() });
+          const snap = await getDoc(tempRef);
+          const serverTime = snap.data().ping.toDate().getTime();
+          const after = Date.now();
+          const rtt = after - before;
+          const clientTime = before + rtt / 2;
+          const offset = serverTime - clientTime;
+          samples.push(offset);
+          await deleteDoc(tempRef);
+        } catch(e) { console.warn(e); }
+        await new Promise(r => setTimeout(r, 100));
+      }
+      if (samples.length === 0) { serverTimeOffset = 0; isOffsetReady = true; return; }
+      samples.sort((a,b)=>a-b);
+      serverTimeOffset = samples[Math.floor(samples.length/2)];
+      localStorage.setItem("serverTimeOffset", serverTimeOffset);
+      localStorage.setItem("serverTimeOffsetSavedAt", Date.now());
+      isOffsetReady = true;
+    }
+    function getCurrentServerTime() { return Date.now() + serverTimeOffset; }
+    setInterval(() => { if(isOffsetReady) calibrateServerTime(); }, 35000);
+
+    // ========== FUNGSI SUARA ==========
+    // Memuat voice dan mempersiapkan TTS
+    function loadVoices() {
+      return new Promise((resolve) => {
+        if (window.speechSynthesis && window.speechSynthesis.getVoices().length > 0) {
+          resolve();
+          return;
+        }
+        // Tunggu event voiceschanged
+        const onVoice = () => {
+          if (window.speechSynthesis && window.speechSynthesis.getVoices().length > 0) {
+            window.speechSynthesis.removeEventListener('voiceschanged', onVoice);
+            resolve();
+          }
+        };
+        if (window.speechSynthesis) {
+          window.speechSynthesis.addEventListener('voiceschanged', onVoice);
+          // Fallback timeout 2 detik
+          setTimeout(() => {
+            window.speechSynthesis.removeEventListener('voiceschanged', onVoice);
+            resolve();
+          }, 2000);
+        } else {
+          resolve();
+        }
+      });
+    }
+
+    // Fungsi untuk mengaktifkan TTS (dipanggil saat tombol diklik)
+    async function aktifkanTTS() {
+      if (!('speechSynthesis' in window)) {
+        alert('❌ Perangkat ini tidak mendukung Text-to-Speech. Gunakan panggilan visual saja.');
+        return;
+      }
+      await loadVoices();
+      // Ucapan diam untuk membuka kunci autoplay
+      const silent = new SpeechSynthesisUtterance(' ');
+      silent.volume = 0;
+      speechSynthesis.speak(silent);
+      ttsReady = true;
+      document.getElementById('btnAktifkanSuara').style.display = 'none';
+      const box = document.getElementById('notifikasi');
+      if(box) {
+        box.innerHTML = `<div style="background:#2a7f62; color:white; padding:12px 20px; border-radius:28px;">✅ Suara diaktifkan! Sekarang panggilan ulang akan bersuara.</div>`;
+        box.style.display = 'block';
+        setTimeout(() => { box.style.display = 'none'; }, 4000);
+      }
+    }
+
+    // Mendapatkan voice (dengan prioritas perempuan Indonesia)
+    async function getSuaraPerempuan() {
+      if (suaraPerempuan) return suaraPerempuan;
+      await loadVoices();
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      let preferred = voices.find(v => v.lang === "id-ID" && (v.name.toLowerCase().includes("female") || v.name.toLowerCase().includes("perempuan")));
+      if(!preferred) preferred = voices.find(v => v.lang === "id-ID");
+      if(!preferred) preferred = voices.find(v => v.lang.startsWith("id"));
+      suaraPerempuan = preferred || voices[0];
+      return suaraPerempuan;
+    }
+
+    // Fungsi utama memutar suara panggilan (hanya untuk panggilan ulang manual)
+    async function playSuara(nomor, nama, wbp) {
+      if (!('speechSynthesis' in window) || !ttsReady) {
+        // Jika TTS tidak siap, putar backsound + overlay sebagai fallback
+        putarBacksound();
+        tampilkanOverlayFullscreen(nomor, nama, wbp, 'ulang');
+        return;
+      }
+
+      const teks = `Mohon Perhatian. Nomor antrian ${nomor}, Pengunjung atas nama ${nama}, kunjungan untuk Saudara ${wbp}, waktu kunjungan telah habis. Silakan meninggalkan ruangan kunjungan. Terima kasih.`;
+      
+      // Coba dapatkan voice
+      let voice = await getSuaraPerempuan();
+      if (!voice) {
+        // Fallback jika tidak ada voice
+        putarBacksound();
+        tampilkanOverlayFullscreen(nomor, nama, wbp, 'ulang');
+        return;
+      }
+
+      const speech = new SpeechSynthesisUtterance(teks);
+      speech.lang = "id-ID";
+      speech.rate = 0.9;
+      speech.pitch = 1.15;
+      speech.voice = voice;
+
+      // Pantau apakah berhasil
+      let success = false;
+      speech.onend = () => { success = true; };
+      speech.onerror = (e) => {
+        console.warn("TTS error:", e);
+        success = false;
+      };
+
+      // Putar backsound sebagai pengiring
+      putarBacksound();
+
+      // Mulai bicara
+      speechSynthesis.cancel(); // batalkan antrian suara sebelumnya
+      speechSynthesis.speak(speech);
+
+      // Tunggu sebentar, jika gagal maka fallback overlay
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      if (!success) {
+        // Jika suara tidak berhasil (misal error), tampilkan overlay
+        tampilkanOverlayFullscreen(nomor, nama, wbp, 'ulang');
+      }
+    }
+
+    // Fungsi untuk panggilan otomatis (waktu habis) - hanya backsound + overlay, tanpa TTS
+    function panggilOtomatis(nomor, nama, wbp) {
+      putarBacksound();
+      tampilkanOverlayFullscreen(nomor, nama, wbp, 'timeout');
+    }
+
+    function putarBacksound() {
+      try {
+        const audio = new Audio("backsound.mp3"); // ubah ke .mp3 agar kompatibel
+        audio.play().catch(e => console.warn("Backsound gagal:", e));
+      } catch(e) { console.warn("Backsound error:", e); }
+    }
+
+    // Queue untuk menjalankan panggilan berurutan
+    function addToQueue(fn, ...args) {
+      callQueue.push(() => fn(...args));
+      processQueue();
+    }
+
+    async function processQueue() {
+      if(isProcessingQueue) return;
+      isProcessingQueue = true;
+      while(callQueue.length) {
+        const task = callQueue.shift();
+        try { await task(); } catch(e) { console.error(e); }
+        await new Promise(r => setTimeout(r, 500));
+      }
+      isProcessingQueue = false;
+    }
+
+    // Kirim perintah panggilan ke semua perangkat
+    async function kirimPerintahPanggilan(nomor, nama, wbp) {
+      try {
+        await addDoc(perintahPanggilanRef, { nomor, nama, wbp, createdAt: serverTimestamp() });
+      } catch(e) { console.warn(e); }
+    }
+
+    // Eksekusi perintah panggilan dari Firestore
+    async function eksekusiPerintahPanggilan(docSnap) {
+      const { nomor, nama, wbp } = docSnap.data();
+      if(nomor && nama && wbp) {
+        // Untuk panggilan ulang, kita gunakan playSuara (yang sudah siap TTS)
+        addToQueue(playSuara, nomor, nama, wbp);
+        // Juga broadcast overlay
+        broadcastUlangOverlay(nomor, nama, wbp);
+      }
+      await deleteDoc(doc(db, "perintah_panggilan", docSnap.id));
+    }
+
+    let isProcessingCommand = false;
+    onSnapshot(perintahPanggilanRef, async (snapshot) => {
+      if(isProcessingCommand) return;
+      isProcessingCommand = true;
+      try {
+        for(const change of snapshot.docChanges()) {
+          if(change.type === "added") await eksekusiPerintahPanggilan(change.doc);
+        }
+      } catch(e) { console.warn(e); }
+      finally { isProcessingCommand = false; }
+    });
+
+    // ========== OVERLAY FULLSCREEN ==========
+    function escapeHtml(str) { if(!str) return ""; return str.replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[m]); }
+
+    function tampilkanOverlayFullscreen(nomor, namaPengunjung, namaWBP, tipe = 'timeout') {
+      if (tipe === 'timeout') {
+        const uniqueKey = `timeout_${nomor}_${namaPengunjung}_${namaWBP}`;
+        if (shownTimeoutOverlayIds.has(uniqueKey)) return;
+        shownTimeoutOverlayIds.add(uniqueKey);
+        setTimeout(() => shownTimeoutOverlayIds.delete(uniqueKey), 30000);
+      }
+
+      const overlay = document.getElementById("fullscreenOverlay");
+      if (!overlay) return;
+      
+      const overlayJudul = document.getElementById("overlayJudul");
+      if (overlayJudul) {
+        if (tipe === 'ulang') overlayJudul.innerHTML = "📢 PANGGILAN ULANG 📢";
+        else overlayJudul.innerHTML = "⏰ WAKTU KUNJUNGAN HABIS ⏰";
+      }
+
+      document.getElementById("overlayNomor").innerText = nomor;
+      document.getElementById("overlayNamaPengunjung").innerHTML = `👤 Pengunjung: ${escapeHtml(namaPengunjung)}`;
+      document.getElementById("overlayNamaWBP").innerHTML = `🧑‍⚖️ WBP: ${escapeHtml(namaWBP)}`;
+      
+      overlay.style.display = "flex";
+      
+      if (overlayTimeout) clearTimeout(overlayTimeout);
+      overlayTimeout = setTimeout(() => {
+        if (overlay) overlay.style.display = "none";
+        overlayTimeout = null;
+      }, 12000);
+    }
+
+    function tutupOverlayManual() {
+      const overlay = document.getElementById("fullscreenOverlay");
+      if (overlay) overlay.style.display = "none";
+      if (overlayTimeout) {
+        clearTimeout(overlayTimeout);
+        overlayTimeout = null;
+      }
+    }
+
+    // Broadcast overlay ke semua perangkat
+    async function broadcastTimeoutOverlay(antrianId, nomor, nama, wbp) {
+      try {
+        const broadcastDoc = await addDoc(broadcastOverlayRef, {
+          antrianId, nomor, nama, wbp, tipe: 'timeout', createdAt: serverTimestamp(),
+        });
+        setTimeout(async () => {
+          try { await deleteDoc(doc(db, "broadcastOverlay", broadcastDoc.id)); } catch(e) {}
+        }, 15000);
+      } catch(e) { console.warn(e); }
+    }
+
+    async function broadcastUlangOverlay(nomor, nama, wbp) {
+      try {
+        const broadcastDoc = await addDoc(broadcastOverlayRef, {
+          nomor, nama, wbp, tipe: 'ulang', createdAt: serverTimestamp(),
+        });
+        setTimeout(async () => {
+          try { await deleteDoc(doc(db, "broadcastOverlay", broadcastDoc.id)); } catch(e) {}
+        }, 15000);
+      } catch(e) { console.warn(e); }
+    }
+
+    // Listener overlay broadcast
+    let isProcessingOverlay = false;
+    onSnapshot(broadcastOverlayRef, async (snapshot) => {
+      if (isProcessingOverlay) return;
+      isProcessingOverlay = true;
+      try {
+        for (const change of snapshot.docChanges()) {
+          if (change.type === "added") {
+            const data = change.doc.data();
+            const { nomor, nama, wbp, tipe } = data;
+            if (nomor && nama && wbp) {
+              tampilkanOverlayFullscreen(nomor, nama, wbp, tipe || 'timeout');
+            }
+            await deleteDoc(doc(db, "broadcastOverlay", change.doc.id));
+          }
+        }
+      } catch(e) { console.warn(e); }
+      finally { isProcessingOverlay = false; }
+    });
+
+    // ========== FUNGSI STATUS & RENDER ==========
+    function hitungStatus(item) {
+      if(!item.createdAt || typeof item.createdAt.toDate !== 'function') return { text: "⏳ Memuat...", class: "hijau" };
+      const serverCreated = item.createdAt.toDate().getTime();
+      const serverNow = getCurrentServerTime();
+      let elapsed = (serverNow - serverCreated)/1000;
+      if(elapsed<0) elapsed=0;
+      const persiapan = item.durasiPersiapan || 10;
+      const kunjungan = item.durasiKunjungan || 300;
+      if(elapsed < persiapan) {
+        const sisa = persiapan - elapsed;
+        return { text: `⏳ PERSIAPAN (${Math.ceil(sisa)}s)`, class: "hijau" };
+      }
+      const elapsedKunjungan = elapsed - persiapan;
+      if(elapsedKunjungan < kunjungan) {
+        const sisa = kunjungan - elapsedKunjungan;
+        const menit = Math.floor(sisa/60);
+        const detik = Math.floor(sisa%60);
+        return { text: `⏱️ ${menit.toString().padStart(2,'0')}:${detik.toString().padStart(2,'0')}`, class: sisa<=10 ? "merah" : "" };
+      }
+      return { text: "✔️ SELESAI", class: "merah", selesai: true };
+    }
+
+    function jsEscape(str) { if(!str) return ''; return str.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"'); }
+
+    let renderRequestId = null;
+    async function renderTabel() {
+      if(!isOffsetReady) {
+        const tbody = document.getElementById("tabelData");
+        if(tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">⏳ Sinkronisasi waktu......</td></tr>';
+        return;
+      }
+      const tbody = document.getElementById("tabelData");
+      if(!tbody) return;
+      tbody.innerHTML = "";
+      
+      const sortedData = [...daftarData].sort((a, b) => {
+        const timeA = a.createdAt?.toDate?.()?.getTime() || 0;
+        const timeB = b.createdAt?.toDate?.()?.getTime() || 0;
+        return timeB - timeA;
+      });
+      
+      for(const item of sortedData) {
+        const status = hitungStatus(item);
+        let nomorAntrian = item.nomor || "—";
+        
+        // Panggilan otomatis saat waktu habis (tanpa TTS, hanya backsound + overlay)
+        if(status.selesai && !item.sudahDipanggil) {
+          try {
+            await updateDoc(doc(db,"antrian",item.id), { sudahDipanggil: true });
+            item.sudahDipanggil = true;
+            // Panggil otomatis (tanpa TTS)
+            panggilOtomatis(nomorAntrian, item.nama, item.wbp);
+            await broadcastTimeoutOverlay(item.id, nomorAntrian, item.nama, item.wbp);
+            
+            const box = document.getElementById("notifikasi");
+            if(box) {
+              box.innerHTML = `<div style="background:#dc2626; color:white; padding:14px 22px; border-radius:28px;"><strong>⏰ WAKTU HABIS</strong><br>${escapeHtml(item.nama)} → ${escapeHtml(item.wbp)}</div>`;
+              box.style.display = "block";
+              setTimeout(() => { box.style.display = "none"; }, 4000);
+            }
+          } catch(e) { console.warn("Gagal update sudahDipanggil:", e); }
+        }
+        
+        tbody.innerHTML += `<tr>
+          <td>${escapeHtml(String(nomorAntrian))}</td>
+          <td>${escapeHtml(item.nama)}</td>
+          <td>${escapeHtml(item.wbp)}</td>
+          <td><span class="${status.class}">${status.text}</span></td>
+          <td><div class="aksi-container">
+            <button class="btn-ulang-panggilan" onclick="ulangiPanggilanRow('${jsEscape(String(nomorAntrian))}', '${jsEscape(item.nama)}', '${jsEscape(item.wbp)}')">🔁 Ulang Panggilan</button>
+            <button class="btn-hapus-satu" onclick="hapusData('${item.id}')">🗑 Hapus</button>
+          </div></td>
+         </tr>`;
+      }
+      if(renderRequestId) cancelAnimationFrame(renderRequestId);
+      renderRequestId = requestAnimationFrame(() => { setTimeout(() => renderTabel(), 200); });
+    }
+
+    // ========== SILENT MARK EXPIRED ==========
+    async function silentMarkExpiredAntrian() {
+      if (!isOffsetReady) return;
+      try {
+        const snapshot = await getDocs(collection(db, "antrian"));
+        const batch = writeBatch(db);
+        let needCommit = false;
+        for (const docSnap of snapshot.docs) {
+          const item = { id: docSnap.id, ...docSnap.data() };
+          if (item.sudahDipanggil) continue;
+          const status = hitungStatus(item);
+          if (status.selesai === true) {
+            const ref = doc(db, "antrian", item.id);
+            batch.update(ref, { sudahDipanggil: true });
+            needCommit = true;
+          }
+        }
+        if (needCommit) await batch.commit();
+      } catch(error) { console.error("Silent mark error:", error); }
+    }
+
+    // ========== FUNGSI GLOBAL UNTUK TOMBOL ==========
+    window.hapusData = async function(id) {
+      if(!id) return alert("ID tidak valid!");
+      if(!confirm("Hapus antrian ini?")) return;
+      try {
+        await deleteDoc(doc(db, "antrian", id));
+        const box = document.getElementById("notifikasi");
+        if(box) {
+          box.innerHTML = `<div style="background:#2a7f62; color:white; padding:12px 20px; border-radius:28px;">✅ Data dihapus</div>`;
+          box.style.display = "block";
+          setTimeout(() => { box.style.display = "none"; }, 2000);
+        }
+      } catch(error) {
+        console.error(error);
+        alert("Gagal hapus: " + error.message);
+      }
+    };
+
+    window.hapusSemuaData = async function() {
+      if(!confirm("⚠️ Hapus SEMUA data?")) return;
+      try {
+        const snapshot = await getDocs(collection(db,"antrian"));
+        const promises = [];
+        snapshot.forEach(d => promises.push(deleteDoc(doc(db,"antrian",d.id))));
+        await Promise.all(promises);
+        await setDoc(doc(db,"counter","antrianCounter"), { value: 0 });
+        const box = document.getElementById("notifikasi");
+        if(box) {
+          box.innerHTML = `<div style="background:#2a7f62; color:white; padding:12px 20px; border-radius:28px;">🗑 Semua data dihapus</div>`;
+          box.style.display = "block";
+          setTimeout(() => { box.style.display = "none"; }, 3000);
+        }
+      } catch(error) {
+        console.error(error);
+        alert("Gagal hapus semua: " + error.message);
+      }
+    };
+
+    // Tombol ulang panggilan (manual)
+    window.ulangiPanggilanRow = function(nomor, nama, wbp) {
+      if(!nomor || !nama || !wbp) return;
+      // Kirim perintah ke semua perangkat
+      kirimPerintahPanggilan(nomor, nama, wbp);
+      // Juga langsung panggil di perangkat ini
+      playSuara(nomor, nama, wbp);
+      broadcastUlangOverlay(nomor, nama, wbp);
+      
+      const box = document.getElementById("notifikasi");
+      if(box) {
+        box.innerHTML = `<div style="background:#0f5c6e; color:white; padding:12px 20px; border-radius:28px;"><strong>📡 Perintah dikirim</strong><br>Panggilan ulang antrian ${nomor}</div>`;
+        box.style.display = "block";
+        setTimeout(() => { box.style.display = "none"; }, 4000);
+      }
+    };
+
+    // ========== INIT ==========
+    document.addEventListener("DOMContentLoaded", () => {
+      const btnTutup = document.getElementById("tutupOverlayBtn");
+      if (btnTutup) btnTutup.addEventListener("click", tutupOverlayManual);
+      
+      const btnAktif = document.getElementById("btnAktifkanSuara");
+      if (btnAktif) btnAktif.addEventListener("click", aktifkanTTS);
+    });
+
+    window.onload = async function() {
+      await calibrateServerTime();
+      // Pre-load voices (tapi belum aktif sampai user klik tombol)
+      if ('speechSynthesis' in window) {
+        speechSynthesis.getVoices(); // memicu muatan voice
+        window.speechSynthesis.addEventListener('voiceschanged', () => {
+          // voice siap, tapi tetap menunggu klik tombol untuk mengaktifkan
+        });
+      }
+      await silentMarkExpiredAntrian();
+      startAntrianListener();
+    };
+
+    // Listener antrian
+    let unsubAntrian = null;
+    function startAntrianListener() {
+      if (unsubAntrian) unsubAntrian();
+      unsubAntrian = onSnapshot(collection(db,"antrian"), (snapshot) => {
+        const newData = [];
+        snapshot.forEach(doc => newData.push({ id: doc.id, ...doc.data() }));
+        daftarData = newData;
+        renderTabel();
+      });
+    }
+
+  </script>
+</body>
+</html>

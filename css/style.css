@@ -1,0 +1,321 @@
+<style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+        body {
+            font-family:
+                "Segoe UI",
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Roboto",
+                sans-serif;
+
+            min-height: 100vh;
+
+            padding: 30px 20px;
+
+            background-image: url("../assets/background.png");
+
+            background-size: cover;
+
+            background-position: center;
+
+            background-repeat: no-repeat;
+
+            background-attachment: fixed;
+
+            background-color: #1e3c4a;
+
+            position: relative;
+        }
+      .main-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 2rem;
+        padding: 25px 30px 35px;
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+      }
+    .header-wrapper {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+        margin-bottom: 0;
+
+        padding-bottom: 15px;
+
+        border-bottom: 4px solid #facc15;
+
+        background-image: url("../assets/background.png");
+
+        background-size: cover;
+
+        background-position: center;
+
+        background-repeat: no-repeat;
+
+        border-radius: 24px 24px 0 0;
+
+    }
+      .logo-left {
+        margin-left: 0.5cm;
+      }
+      .logo-right {
+        margin-right: 0.5cm;
+      }
+      .logo-left,
+      .logo-right {
+        padding: 8px 0;
+      }
+      .judul-utama {
+        text-align: center;
+        flex: 1;
+      }
+      .judul-utama h2 {
+        text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+        color: #ffe484;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+      .logo-left img,
+      .logo-right img {
+        height: 90px;
+        object-fit: contain;
+      }
+      .floating-input-btn {
+        position: fixed;
+        bottom: 35px;
+        right: 35px;
+        background: #2a7f62;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+        transition: all 0.2s ease;
+        border: none;
+        cursor: pointer;
+      }
+      .floating-input-btn:hover {
+        background: #3a9f7a;
+        transform: scale(1.02);
+      }
+      .floating-input-btn span {
+        font-size: 1.1rem;
+      }
+      .table-wrapper {
+        overflow-x: auto;
+        max-height: 560px;
+        border: 1px solid #cfdee9;
+        border-radius: 1.25rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        font-size: 0.95rem;
+      }
+      th {
+        background: #1e3c4a;
+        color: white;
+        padding: 14px 12px;
+        position: sticky;
+        top: 0;
+        font-weight: 600;
+        z-index: 10;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: center;
+      }
+      tbody td{
+        padding:14px 18px;
+        text-align:center;
+        vertical-align:middle;
+        font-size:0.95rem;
+        }
+        .merah {
+        background: #fee2e2;
+        color: #dc2626;
+        border-radius: 40px;
+        padding: 5px 14px;
+        display: inline-block;
+        font-weight: 600;
+      }
+      .hijau {
+        background: #dcfce7;
+        color: #0e7c32;
+        border-radius: 40px;
+        padding: 5px 14px;
+        display: inline-block;
+        font-weight: 500;
+      }
+      .btn-hapus-satu {
+        background: #b91c1c;
+        padding: 6px 18px;
+        border-radius: 30px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        color: white;
+      }
+      .btn-hapus-satu:hover {
+        background: #e03a3a;
+      }
+      .btn-panggil {
+        background: #0f5c6e;
+        color: white;
+        border: none;
+        padding: 6px 16px;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .btn-panggil:hover {
+        background: #18768c;
+    }
+
+    .aksi-container{
+        display:flex;
+        gap:8px;
+        justify-content:center;
+        flex-wrap:wrap;
+    }
+      .aksi-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+      .hapus-semua-wrapper {
+        text-align: center;
+        margin-top: 24px;
+      }
+      .hapus-semua-wrapper button {
+        background: #9b2c2c;
+        padding: 12px 32px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 40px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .hapus-semua-wrapper button:hover {
+        background: #c53a3a;
+      }
+      .fullscreen-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.96);
+        backdrop-filter: blur(4px);
+        z-index: 30000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+        color: white;
+        font-family: "Segoe UI", "Roboto", monospace;
+        transition: all 0.2s ease;
+        display: none;
+      }
+      .overlay-content {
+        background: rgba(0, 0, 0, 0.85);
+        padding: 2rem 3rem;
+        border-radius: 60px;
+        border-left: 8px solid #facc15;
+        border-right: 8px solid #facc15;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        max-width: 90vw;
+      }
+      .overlay-nomor {
+        font-size: 7rem;
+        font-weight: 800;
+        letter-spacing: 4px;
+        margin: 0.2em 0;
+        color: #facc15;
+        text-shadow: 4px 4px 0px #b45309;
+      }
+      .overlay-detail {
+        font-size: 1.5rem;
+        margin: 0.4rem 0;
+        font-weight: 500;
+      }
+      .overlay-tutup {
+        margin-top: 2rem;
+        background: #facc15;
+        color: #1e3c4a;
+        border: none;
+        padding: 12px 32px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .overlay-tutup:hover {
+        background: #ffdd44;
+        transform: scale(1.02);
+      }
+      @media (max-width: 700px) {
+        .overlay-nomor {
+          font-size: 3.5rem;
+        }
+        .overlay-detail {
+          font-size: 1rem;
+        }
+        .overlay-content {
+          padding: 1rem 1.5rem;
+        }
+        body {
+          padding: 15px 12px;
+        }
+        .logo-left img,
+        .logo-right img {
+          height: 50px;
+        }
+        .floating-input-btn {
+          padding: 5px 12px;
+          font-size: 0.7rem;
+          bottom: 20px;
+          right: 20px;
+        }
+        .floating-input-btn span {
+          font-size: 0.9rem;
+        }
+        .btn-ulang-panggilan,
+        .btn-hapus-satu {
+          padding: 5px 12px;
+          font-size: 0.7rem;
+        }
+        th,
+        td {
+          padding: 8px 4px;
+          font-size: 0.8rem;
+        }
+        .judul-utama h2 {
+          font-size: 1rem;
+        }
+      }
+    </style>

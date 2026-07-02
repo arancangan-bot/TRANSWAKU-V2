@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Input Antrian | JAMKOT</title>
+
+    <link rel="stylesheet" href="css/input.css" />
+  </head>
+
+  <body>
+    <div class="card-input">
+      <div class="logo-area">
+        <img src="assets/imipas.png" alt="Kemenimipas" />
+
+        <img src="assets/Pemasyarakatan.png" alt="Pemasyarakatan" />
+      </div>
+
+      <div class="judul">
+        <h2>📋 TAMBAH ANTRIAN</h2>
+
+        <p>LAPAS KELAS IIA CIKARANG</p>
+      </div>
+
+      <!-- Nomor Antrian -->
+
+      <div class="form-group">
+        <label>Nomor Antrian</label>
+
+        <input type="number" id="nomorAntrian" placeholder="Contoh : 15" min="1" />
+      </div>
+
+      <!-- Nama Pengunjung -->
+
+      <div class="form-group">
+        <label>Nama Pengunjung</label>
+
+        <input type="text" id="namaPengunjung" placeholder="Masukkan nama pengunjung" />
+      </div>
+
+      <!-- Nama WBP -->
+
+      <div class="form-group">
+        <label>Nama WBP / Tahanan</label>
+
+        <input type="text" id="namaWbp" placeholder="Masukkan nama WBP" autocomplete="off" />
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-simpan" id="btnSimpan">✅ Simpan Antrian</button>
+
+        <button class="btn-back" id="btnDashboard">← Dashboard</button>
+      </div>
+
+      <div class="info-antrian" id="infoAntrian">Memuat data...</div>
+    </div>
+
+    <div id="notifTemp"></div>
+
+    <script type="module" src="js/input.js"></script>
+  </body>
+</html>
