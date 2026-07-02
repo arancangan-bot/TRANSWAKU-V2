@@ -1,8 +1,8 @@
 // ======================================
-// AUDIO SYSTEM TRANSWAKU
+// AUDIO SYSTEM
 // ======================================
 
-// daftar audio
+// Semua audio menggunakan file lokal
 const backsound = new Audio("assets/backsound.mpeg");
 const perhatian = new Audio("assets/perhatian.mp3");
 const waktuHabis = new Audio("assets/waktu_habis.mp3");
@@ -10,7 +10,10 @@ const layarMonitor = new Audio("assets/layar_monitor.mp3");
 const petugas = new Audio("assets/petugas.mp3");
 const terimaKasih = new Audio("assets/terimakasih.mp3");
 
-// preload supaya lebih cepat diputar
+// ======================================
+// PRELOAD
+// ======================================
+
 [backsound, perhatian, waktuHabis, layarMonitor, petugas, terimaKasih].forEach((audio) => {
   audio.preload = "auto";
   audio.volume = 1;
@@ -20,7 +23,7 @@ const terimaKasih = new Audio("assets/terimakasih.mp3");
 // PLAY SATU AUDIO
 // ======================================
 
-function play(audio) {
+function playAudio(audio) {
   return new Promise((resolve) => {
     audio.pause();
 
@@ -28,52 +31,63 @@ function play(audio) {
 
     const selesai = () => {
       audio.removeEventListener("ended", selesai);
+
       resolve();
     };
 
     audio.addEventListener("ended", selesai);
 
     audio.play().catch((err) => {
-      console.error(err);
+      console.error("Audio gagal diputar :", err);
+
       resolve();
     });
   });
 }
 
 // ======================================
-// JEDA
-// ======================================
-
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-// ======================================
-// PLAY PENGUMUMAN
+// PLAY SEMUA PENGUMUMAN
 // ======================================
 
 export async function playPengumuman() {
-  await play(backsound);
+  // Nada dering
+  await playAudio(backsound);
 
-  await delay(400);
-
-  await play(perhatian);
-
+  // Jeda
   await delay(300);
 
-  await play(waktuHabis);
+  // Perhatian
+  await playAudio(perhatian);
 
-  await delay(300);
+  await delay(250);
 
-  await play(layarMonitor);
+  // Waktu habis
+  await playAudio(waktuHabis);
 
-  await delay(300);
+  await delay(250);
 
-  await play(petugas);
+  // Layar monitor
+  await playAudio(layarMonitor);
 
-  await delay(300);
+  await delay(250);
 
-  await play(terimaKasih);
+  // Petugas
+  await playAudio(petugas);
+
+  await delay(250);
+
+  // Terima kasih
+  await playAudio(terimaKasih);
+}
+
+// ======================================
+// DELAY
+// ======================================
+
+function delay(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }
 
 // ======================================
@@ -81,7 +95,9 @@ export async function playPengumuman() {
 // ======================================
 
 export function stopSemuaAudio() {
-  [backsound, perhatian, waktuHabis, layarMonitor, petugas, terimaKasih].forEach((audio) => {
+  const semuaAudio = [backsound, perhatian, waktuHabis, layarMonitor, petugas, terimaKasih];
+
+  semuaAudio.forEach((audio) => {
     audio.pause();
 
     audio.currentTime = 0;
