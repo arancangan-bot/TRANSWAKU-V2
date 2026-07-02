@@ -6,7 +6,7 @@ import { listenAntrian, hapusData, hapusSemuaData, updateVoicePlayed } from "./f
 
 import { hitungStatus, formatTimer } from "./timer.js";
 
-import { playAlarmSekali, stopAlarm, suaraWaktuHabis } from "./audio.js";
+import { playPengumuman, stopSemuaAudio } from "./audio.js";
 
 // ======================================
 // ELEMENT
@@ -28,7 +28,6 @@ const overlayWbp = document.getElementById("overlayNamaWBP");
 
 let dataRealtime = [];
 
-// supaya tidak dipanggil berkali-kali
 let sedangMengumumkan = false;
 
 // ======================================
@@ -66,10 +65,10 @@ function render() {
         </td>
       </tr>
     `;
+
     return;
   }
 
-  // urutkan berdasarkan nomor antrian
   dataRealtime.sort((a, b) => a.nomor - b.nomor);
 
   dataRealtime.forEach((item) => {
@@ -80,34 +79,7 @@ function render() {
     // ======================================
 
     if (timer.status === "selesai" && item.voicePlayed === false && !sedangMengumumkan) {
-      sedangMengumumkan = true;
-
-      overlay.style.display = "flex";
-
-      overlayNomor.textContent = item.nomor;
-
-      overlayNama.textContent = "Pengunjung : " + item.nama;
-
-      overlayWbp.textContent = "WBP : " + item.wbp;
-
-      (async () => {
-        // Alarm
-        await playAlarmSekali();
-
-        // Voice
-        await suaraWaktuHabis(item);
-
-        // Tunggu 3 detik setelah voice selesai
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-
-        // Tutup overlay
-        tutupOverlay();
-
-        // Update Firebase
-        await updateVoicePlayed(item.id);
-
-        sedangMengumumkan = false;
-      })();
+      mulaiPengumuman(item);
     }
 
     // ======================================
@@ -147,27 +119,59 @@ function render() {
 
         <td>
 
-        <div class="aksi-container">
+          <div class="aksi-container">
 
             <button
-            class="btn-panggil"
-            data-id="${item.id}">
-            🔊 Mulai Ulang
+              class="btn-panggil"
+              data-id="${item.id}">
+              🔊 Mulai Ulang
             </button>
 
             <button
-            class="btn-hapus-satu"
-            data-id="${item.id}">
-            🗑️ Hapus
+              class="btn-hapus-satu"
+              data-id="${item.id}">
+              🗑️ Hapus
             </button>
 
-        </div>
+          </div>
 
         </td>
 
       </tr>
     `;
   });
+}
+
+// ======================================
+// MULAI PENGUMUMAN
+// ======================================
+
+async function mulaiPengumuman(item) {
+  sedangMengumumkan = true;
+
+  try {
+    overlay.style.display = "flex";
+
+    overlayNomor.textContent = item.nomor;
+
+    overlayNama.textContent = "Pengunjung : " + item.nama;
+
+    overlayWbp.textContent = "WBP : " + item.wbp;
+
+    // Putar seluruh audio
+    await playPengumuman();
+
+    // Overlay tetap tampil
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+
+    tutupOverlay();
+
+    await updateVoicePlayed(item.id);
+  } catch (err) {
+    console.error(err);
+  } finally {
+    sedangMengumumkan = false;
+  }
 }
 
 // ======================================
@@ -196,8 +200,14 @@ document.addEventListener("click", async (e) => {
   await hapusData(e.target.dataset.id);
 });
 
+// ======================================
+// MULAI ULANG PANGGILAN
+// ======================================
+
 document.addEventListener("click", async (e) => {
   if (!e.target.classList.contains("btn-panggil")) return;
+
+  if (sedangMengumumkan) return;
 
   const id = e.target.dataset.id;
 
@@ -205,21 +215,25 @@ document.addEventListener("click", async (e) => {
 
   if (!item) return;
 
-  overlay.style.display = "flex";
+  sedangMengumumkan = true;
 
-  overlayNomor.textContent = item.nomor;
+  try {
+    overlay.style.display = "flex";
 
-  overlayNama.textContent = "Pengunjung : " + item.nama;
+    overlayNomor.textContent = item.nomor;
 
-  overlayWbp.textContent = "WBP : " + item.wbp;
+    overlayNama.textContent = "Pengunjung : " + item.nama;
 
-  await playAlarmSekali();
+    overlayWbp.textContent = "WBP : " + item.wbp;
 
-  await suaraWaktuHabis(item);
+    await playPengumuman();
 
-  await new Promise((resolve) => setTimeout(resolve, 3000));
+    await new Promise((resolve) => setTimeout(resolve, 3000));
 
-  overlay.style.display = "none";
+    tutupOverlay();
+  } finally {
+    sedangMengumumkan = false;
+  }
 });
 
 // ======================================
@@ -233,9 +247,11 @@ btnHapusSemua.addEventListener("click", async () => {
 });
 
 // ======================================
-// TUTUP OVERLAY OTOMATIS
+// TUTUP OVERLAY
 // ======================================
 
 function tutupOverlay() {
+  stopSemuaAudio();
+
   overlay.style.display = "none";
 }

@@ -1,89 +1,89 @@
 // ======================================
-// AUDIO SYSTEM
+// AUDIO SYSTEM TRANSWAKU
 // ======================================
 
-let alarm = new Audio("assets/backsound.mpeg");
+// daftar audio
+const backsound = new Audio("assets/backsound.mpeg");
+const perhatian = new Audio("assets/perhatian.mp3");
+const waktuHabis = new Audio("assets/waktu_habis.mp3");
+const layarMonitor = new Audio("assets/layar_monitor.mp3");
+const petugas = new Audio("assets/petugas.mp3");
+const terimaKasih = new Audio("assets/terimakasih.mp3");
 
-alarm.loop = true;
-
-alarm.volume = 1;
+// preload supaya lebih cepat diputar
+[backsound, perhatian, waktuHabis, layarMonitor, petugas, terimaKasih].forEach((audio) => {
+  audio.preload = "auto";
+  audio.volume = 1;
+});
 
 // ======================================
-// PLAY ALARM
+// PLAY SATU AUDIO
 // ======================================
 
-export function playAlarm() {
-  alarm.currentTime = 0;
+function play(audio) {
+  return new Promise((resolve) => {
+    audio.pause();
 
-  alarm.play().catch((err) => {
-    console.log("Audio gagal diputar :", err);
+    audio.currentTime = 0;
+
+    const selesai = () => {
+      audio.removeEventListener("ended", selesai);
+      resolve();
+    };
+
+    audio.addEventListener("ended", selesai);
+
+    audio.play().catch((err) => {
+      console.error(err);
+      resolve();
+    });
   });
 }
 
 // ======================================
-// STOP ALARM
+// JEDA
 // ======================================
 
-export function stopAlarm() {
-  alarm.pause();
-
-  alarm.currentTime = 0;
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 // ======================================
-// VOICE ANNOUNCEMENT
+// PLAY PENGUMUMAN
 // ======================================
 
-export function suaraWaktuHabis(data) {
-  return new Promise((resolve) => {
-    if (!("speechSynthesis" in window)) {
-      resolve();
-      return;
-    }
+export async function playPengumuman() {
+  await play(backsound);
 
-    const text = `
-      Perhatian.
-      Waktu kunjungan telah habis.
-      Nomor antrian ${data.nomor}.
-      Atas nama ${data.nama}.
-      Warga binaan ${data.wbp}.
-      Silakan petugas mengarahkan pengunjung keluar ruang kunjungan.
-    `;
+  await delay(400);
 
-    const suara = new SpeechSynthesisUtterance(text);
+  await play(perhatian);
 
-    suara.lang = "id-ID";
-    suara.rate = 0.9;
-    suara.pitch = 1;
-    suara.volume = 1;
+  await delay(300);
 
-    suara.onend = () => {
-      resolve();
-    };
+  await play(waktuHabis);
 
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(suara);
-  });
+  await delay(300);
+
+  await play(layarMonitor);
+
+  await delay(300);
+
+  await play(petugas);
+
+  await delay(300);
+
+  await play(terimaKasih);
 }
 
 // ======================================
-// PLAY ALARM SEKALI
+// STOP SEMUA AUDIO
 // ======================================
 
-export async function playAlarmSekali() {
-  alarm.loop = false;
+export function stopSemuaAudio() {
+  [backsound, perhatian, waktuHabis, layarMonitor, petugas, terimaKasih].forEach((audio) => {
+    audio.pause();
 
-  alarm.currentTime = 0;
-
-  try {
-    await alarm.play();
-  } catch (err) {
-    console.log(err);
-  }
-
-  return new Promise((resolve) => {
-    alarm.onended = () => {
-      resolve();
-    };
+    audio.currentTime = 0;
   });
 }
